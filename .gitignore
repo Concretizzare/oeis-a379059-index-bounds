@@ -1,0 +1,12 @@
+.lake/
+__pycache__/
+*.aux
+*.log
+*.out
+*.olean
+*.ilean
+.DS_Store
+
+/certificates/esplora
+/certificates/verifica_base
+/certificates/esplora-100m.txt

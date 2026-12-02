@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}
+\newcommand{\qi}{\mathrm{i}}
+\newcommand{\qj}{\mathrm{j}}
+\newcommand{\qk}{\mathrm{k}}
+\newcommand{\iu}{i}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Hh}{\mathbb{H}}
+\newcommand{\diag}{\operatorname{diag}}
+\DeclareMathOperator{\ERF}{ERF}
+\title{Surjectivity of OEIS A377091 and explicit index bounds for A379059}
+\author{Davide Colleluori\\[0.35em]\small Independent researcher\\\small \href{https://orcid.org/0009-0009-5145-5279}{ORCID 0009-0009-5145-5279}}
+\date{December 2, 2026 \quad\textbullet\quad Preprint v1.0\\[0.35em]\small\href{https://doi.org/10.5281/zenodo.24735220}{doi:10.5281/zenodo.24735220}}
+\hypersetup{pdftitle={Surjectivity of OEIS A377091 and explicit index bounds for A379059},pdfauthor={Davide Colleluori}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The greedy square-difference sequence A377091 visits every integer. If $k(n)$ is the zero-based index of $n$, then $|k(n)-2n|<2\sqrt n$ for $n\ge10$ and $|k(n)-2n|<(159/100)\sqrt n$ for $n\ge1000$. We prove these claims by induction across successive half-squares. Exact finite certificates verify the base prefix, the one-sided periodic dynamics and the transitions near a sign change. The same analysis gives the global maxima of the normalized error on both ranges and its limit superior $\sqrt2$. A Lean~4 proof of the Left to Solve statement, accepted by its official checker, accompanies the paper.
+\end{abstract}
+
+\section{The sequences and the Left to Solve statement}
+
+Set $a_0=0$. Given $a_0,\ldots,a_k$, define $a_{k+1}$ to be the first unused integer in the order $0,1,-1,2,-2,\ldots$ whose distance from $a_k$ is a positive square. Thus we minimize the absolute value of the next term and prefer the positive value on a tie. This is R\'emy Sigrist's A377091 \cite{a377091}. There is always an eligible term because the infinitely many integers $a_k+j^2$, $j\ge1$, cannot all occur in a finite prefix. The rule makes the sequence injective. For $n\in\mathbb N$, the entry A379059 gives the zero-based index $k(n)$ of $n$, with value $-1$ if $n$ never occurs \cite{a379059}.
+
+\begin{theorem}\label{thm:main}
+Every integer occurs in A377091. For every $n,k\in\mathbb N$ with $a_k=n$,
+\begin{align*}
+ n\ge10 &\ \Longrightarrow\ |k-2n|<2\sqrt n,\\
+ n\ge1000 &\ \Longrightarrow\ |k-2n|<\frac{159}{100}\sqrt n.
+\end{align*}
+\end{theorem}
+
+This is the conjunction in the Left to Solve declaration \texttt{OMA.S\_oeis\_a379059.main}, contributed by Sudharsan Rajendiran \cite{lean}. With \texttt{a} denoting the zero-based sequence, its Lean type is
+{\small
+\begin{tabbing}
+\quad\=\kill
+\texttt{(}$\forall$ \texttt{z :} $\mathbb Z$\texttt{,} $\exists$ \texttt{k :} $\mathbb N$\texttt{, a k = z)} $\land$\\
+\>\texttt{(}$\forall$ \texttt{n k :} $\mathbb N$\texttt{, 10} $\le$ \texttt{n} $\to$
+\texttt{a k = n} $\to$ \texttt{|(k :} $\mathbb R$\texttt{) - 2 * n| < 2 * Real.sqrt n)} $\land$\\
+\>\texttt{(}$\forall$ \texttt{n k :} $\mathbb N$\texttt{, 1000} $\le$ \texttt{n} $\to$
+\texttt{a k = n} $\to$ \texttt{|(k :} $\mathbb R$\texttt{) - 2 * n| < 1.59 * Real.sqrt n)}
+\end{tabbing}
+}
+The current term is already in the visited list, so Lean's unused-candidate test forces a positive distance even though \texttt{IsSquare} accepts zero. The decimal $1.59$ denotes exactly $159/100$. In their respective ranges, the two inequalities are equivalent to $(k-2n)^2<4n$ and $10000(k-2n)^2<25281n$. The finite checks use these integer inequalities.
+
+\section{Translated states and the induction invariant}
+
+On each sign, let $p$ be the least unused positive magnitude. All magnitudes from $1$ to $p-1$ on that side have been used. Encode the used magnitudes above $p$ by their offsets $E\subset\mathbb Z_{>0}$. On the active side, the sign of the current term, put $v=|a_k|-p$ and write the state as $(p,v,E)$. On the passive side write $(q,F)$ for the corresponding least unused magnitude and used offsets.
+
+When restricted to the active side, the greedy rule takes the least $j\ge0$ with $j\notin E$ and $|j-v|$ a positive square. The function \texttt{candidato} in \texttt{periodi.py} tests for a square including zero. In a normalized state the current magnitude is used, so $v<0$ or $v\in E$. Thus $j=v$ is ineligible. After choosing $p+j$, set
+\[
+ d=\min\{h\ge0:h\notin E\cup\{j\}\}.
+\]
+The new base is $p+d$, the new cursor is $j-d$ and the new used offsets are $\{h-d:h\in E\cup\{j\},\ h>d\}$. This gives the one-sided step \texttt{passo}. A repeated pair $(v,E)$ at a strictly larger base gives a translated repeat of the subsequent trajectory. In particular, the base grows without bound on such a trajectory.
+
+The certificate \texttt{induzione.py} supplies a set $\mathcal P$ of 11 normalized pairs in three periodic orbits with positive translation. It checks closure under the one-sided step, a positive translation on return to each pair, the bounds $0\le j\le11$, $-5\le v\le11$ and $|E|\le11$, and an increase of the base by at most 5 per step. For each pair it computes $\mu(v,E)$, the least current magnitude relative to the starting base along the one-sided trajectory, including the starting position. A single period suffices since each further period translates the magnitudes upward.
+
+For $r\ge1000$, set $A=\lfloor r^2/2\rfloor$. We construct a prefix at which the following properties hold.
+\begin{enumerate}
+\item The active pair belongs to $\mathcal P$. Its base satisfies $A\le p\le A+37$, and its largest used magnitude is at most $A+36$.
+\item The passive base satisfies $A-2\le q\le A+16$, and its largest used magnitude is at most $A+15$. Its profile $F$ belongs to the set of 27 profiles obtained from the local transitions below, each contained in $\{1,\ldots,12\}$.
+\item The active state satisfies $p+\mu(v,E)>r^2-q$. Along the one-sided continuation every current magnitude $x$ is at least $p+\mu(v,E)$. A crossing of square length $t^2$ with $t\le r$ would have arrival magnitude $t^2-x<q$. Such a move either fails to reach the opposite sign or lands at an already used magnitude.
+\end{enumerate}
+
+For $r=1000$, the independently checked prefix through index $1000001$ is exactly $[-500001,500000]\cap\mathbb Z$, ending at $-500001$. Here $A=500000$, $p=500002$, $(v,E)=(-1,\varnothing)$, $q=500001$ and $F=\varnothing$. The periodic certificate gives $\mu(-1,\varnothing)=-1$, and $500001>1000000-500001$. The empty profile is among the 27.
+
+\section{The first crossing of root \texorpdfstring{$r+1$}{r+1}}
+
+Let $B=\lfloor (r+1)^2/2\rfloor$ and $\eta=(r+1)^2-2B\in\{0,1\}$. Then $r\le B-A\le r+1$. The starting base satisfies $p\le A+37<B-64$. While $p<B-64$, the current magnitude and the next one-sided choice are each at most $p+11$. Their sum is less than $(r+1)^2$. Therefore a crossing with root at least $r+1$ would land above the one-sided choice. The invariant excludes all smaller roots. The process thus follows $\mathcal P$ until the first $p\ge B-64$. This occurs because the base tends to infinity. The maximum base increment of 5 gives $p-B\in\{-64,-63,-62,-61,-60\}$.
+
+At this cutoff the certificate tests 220 inputs, from the five base offsets, 11 periodic pairs, two signs and two values of $\eta$. It compares the one-sided choice with the candidate of root $r+1$ and magnitude $y=2B+\eta-x$, treating the latter as unused and preferring the positive term on a tie. For each sign and parity it retains the distinct departure states and corresponding arrivals. There are 44 such departures in total. At departure the active base is at least $B-9$, the largest used magnitude is at most $B+20$, and the arrival is $Y\in[B-7,B+2]$. The departure term itself has magnitude in $[B-2,B+7]$.
+
+Through this simulation the current magnitude is at most $B+20$, since each current term is used and the maximum used magnitude is nondecreasing. Thus each tested crossing candidate has magnitude at least $B-20>A+15$ and is indeed unused on the passive side. Smaller roots are still excluded by the invariant. At a fixed departure magnitude, larger roots lead to larger arrivals than this eligible root-$r+1$ candidate. The simulated first crossing therefore agrees with the greedy sequence.
+
+\section{Descent, low tail and high obstacles}\label{sec:descent}
+
+On arrival at $Y$ the former active side becomes passive, with least unused magnitude at least $B-9$. On the arrival side, the old least unused magnitude is $m=q\in[A-2,A+16]$ and the old offsets are $F\subseteq\{1,\ldots,12\}$. The new used point is $Y$. The initial gap satisfies $r-23\le Y-m\le r+5$.
+
+\paragraph{High descent.}
+At a current magnitude $m+D$ with $D\ge256$, let $h=\lfloor\sqrt D\rfloor\ge16$. The smallest candidate on this side is obtained by subtracting $h^2$, provided the residual offset $D-h^2$ is unused. Earlier descent points are above the current magnitude, so the only possible obstruction is membership in $F$. When that residual is in $F$, subtracting $(h-1)^2$ gives the next smallest candidate and raises the residual by $2h-1\ge31$. This residual exceeds 12 and is unused. In both cases the step decreases the magnitude by at least 225 and lands at or below $Y-225<B-9$. It therefore wins against any crossing. A first descent step is guaranteed by $Y-m\ge r-23\ge256$. If $J$ is the number of these steps, telescoping gives
+\[
+ 225J\le Y-m\le r+5.
+\]
+
+\paragraph{Low tail.}
+The descent ends at $m+z$ for $0\le z<256$ with $z\notin F$. Retain this final point and temporarily omit the higher points of the descent, including $Y$. The model then has used offsets $F\cup\{z\}$ at base $m$ before normalization. The certificate checks every eligible pair $(F,z)$ from the 27 profiles. The model enters $\mathcal P$ while all chosen and used magnitudes stay at most $m+z+40$. The smallest omitted point is at least $m+z+225$, so it cannot change any of these choices. Also $m+z+40\le Y-225+40<B-9$, so the passive sign cannot win during the low tail.
+
+\paragraph{High obstacles.}
+The omitted points, including $Y$, are separated by at least 225. Incorporate them from the bottom upward, leaving $Y$ for the final local phase. Suppose $b<Y$ is the smallest point still omitted. Continued periodic evolution in the model must eventually propose $b$, since its base tends to infinity and $b$ is still unused in that model. Until then its base is at most $b$, and each proposed choice is at most $b+11$. Thus the other omitted points, at least $b+225$, have no effect before the proposal of $b$. The choices before that proposal are also below $B-9$, since $b\le Y-225$.
+
+At the proposal of $b$, mark $b$ as used, keep the current term and normalize the state. The certificate checks this isolated-obstacle update for all 11 periodic pairs. The trajectory again enters $\mathcal P$ with all its used magnitudes at most $b+29$. This bounds the upward excursion measured from $b$. Larger omitted points are at least $b+225$, and $b+29\le Y-225+29<B-64$. Therefore the modeled choices agree with the actual choices throughout this update. Repeating the argument incorporates each point below $Y$.
+
+\paragraph{Return to the cutoff.}
+The one-sided periodic model now proceeds to the first $p\ge B-64$. The low tail and the isolated-obstacle updates have ended below the cutoff. While $p<B-64$, the periodic choices are at most $B-54$. Neither $Y\ge B-7$ nor any passive candidate can affect them. The base at the cutoff again lies in $[B-64,B-60]$. The true active configuration is that periodic state with $Y$ added to the visited set. The passive configuration is the departure state of the first crossing.
+
+\section{The local phase and the end of the induction}\label{sec:local}
+
+The certificate \texttt{regime\_locale} tests each of the 44 departures against all 55 return configurations, from the five base offsets and the 11 periodic pairs with $Y$ added as above. It simulates 2420 cases. If $x'$ and $y'$ denote current and arrival magnitudes relative to $B$ on opposite signs, a crossing of root $r+1$ has $x'+y'=\eta$. The model compares the smallest one-sided candidate with this crossing candidate, checks that the latter is unused and applies the positive tie rule.
+
+Both bases start at least $B-64$ and never decrease. The initial current magnitude is at least $B-69$ since $v\ge-5$. Every subsequent current magnitude was just chosen at or above the base of its side, hence is at least $B-64$. The certificate checks that the maximum used magnitude, including newly chosen terms, is at most $B+36$. A crossing of root at most $r$ would therefore land at most at $r^2-(B-69)<B-64$, already used if positive on the destination side. A crossing of root at least $r+2$ would land at least at $(r+2)^2-(B+36)>B+36$, greater than the modeled choice. These comparisons follow from $2B-r^2=2r+1-\eta>133$ and $(r+2)^2-2B=2r+3+\eta>72$ for $r\ge1000$. This proves that the local simulation agrees with the full rule.
+
+In each case the certificate reaches an active pair in $\mathcal P$ with $p+\mu(v,E)>(r+1)^2-q$. The final active base lies in $[B,B+37]$ and the used magnitudes there are at most $B+36$. On the passive side the final base lies in $[B-2,B+16]$ and the used magnitudes there are at most $B+15$. The set of passive profiles from these outputs has size 27, includes the empty profile and has every profile contained in $\{1,\ldots,12\}$. These are exactly the profiles checked in the low tail. This proves the invariant at $r+1$.
+
+Each inductive segment contains the first crossing and reaches a strictly longer prefix. At each of the resulting prefixes both bases are at least $\lfloor r^2/2\rfloor-2$. This lower bound tends to infinity, so every nonzero integer occurs. The term $a_0=0$ completes the surjectivity claim.
+
+\section{A uniform bound and the explicit thresholds}
+
+Consider a term of magnitude $x$ inserted in the segment from $A$ to $B$. Each such $x$ is at least $A-2$, since both bases start at least $A-2$ and are nondecreasing. The zero-based index $k$ equals the sum of the two side counts after insertion, as $a_0=0$. A side with base $p$ and offsets $E$ has $p-1+|E|$ used magnitudes. After a choice of $x=p+j$ on that side it has $p+|E|$, with difference $|E|-j$ from $x$, using the state before insertion.
+
+\begin{itemize}
+\item \emph{Initial run.} The passive count is in $[A-3,A+15]$. The active count after any one-sided choice differs from $x$ by at most 11, and $A\le x\le B+20$. Thus $|k-2x|\le B-A+34$.
+\item \emph{Arrival and high descent.} The departure side retains between $B-10$ and $B+20$ used magnitudes. The arrival side had between $A-3$ and $A+15$, and gains at most $1+J$ in this phase. Hence $|k-(A+B)|\le36+J$. All these choices have $A-2\le x\le B+2$, giving $|(A+B)-2x|\le B-A+4$ and $|k-2x|\le B-A+40+J$.
+\item \emph{Low tail, obstacle updates and return to the cutoff.} The modeled count after insertion differs from $x$ by at most 35 in the low tail and by at most 16 during an isolated-obstacle update. These bounds are verified by computing $\bigl||E|-j\bigr|$ before each modeled choice. In periodic runs the bound is 11. The true count includes at most $1+J$ additional points still omitted by the model. The departure-side count, in $[B-10,B+20]$, differs from $x\in[A-2,B+2]$ by at most $B-A+22$. Adding the bounds gives $|k-2x|\le B-A+58+J$.
+\item \emph{Local phase.} Both bases are at least $B-64$, so each side has used all magnitudes through at least $B-65$. The upper bound $B+36$ on used magnitudes gives an upper bound of $B+36$ on each side count. The new choices lie in $[B-64,B+36]$. This yields $|k-2x|\le202$.
+\end{itemize}
+
+Since $B-A\le r+1$, $r\ge1000$ and $225J\le r+5$, the four estimates give
+\begin{equation}\label{eq:uniform}
+ |k-2x|\le r+60+\frac{r+5}{225}.
+\end{equation}
+We have $x\ge A-2\ge499998$, so $r^2\le2x+5$ and $r\le\sqrt{2x}+1$. Therefore, using $(226/225)\sqrt2<(226/225)(99/70)<10/7$ and $61+6/225<70$,
+\[
+ |k-2x|<\frac{10}{7}\sqrt x+70
+ \le\left(\frac{10}{7}+\frac1{10}\right)\sqrt x
+ <\frac{159}{100}\sqrt x<2\sqrt x.
+\]
+The middle weak inequality uses $\sqrt x\ge700$. The successive inductive segments cover every index after $1000001$. The independent base scan checks the two squared inequalities for all positive terms in their respective ranges through $500000$. This proves Theorem~\ref{thm:main}.
+
+\section{Global maxima and the limit superior}
+
+For $n\ge10^6$, the bound derived from \eqref{eq:uniform} gives
+\[
+ \frac{|k(n)-2n|}{\sqrt n}
+ <\frac{10}{7}+\frac{70}{1000}
+ =\frac{1049}{700}<\frac32 .
+\]
+The finite prefix covering all positives through $10^6$ gives the records $8/\sqrt{19}$ at $n=19$, $k(19)=46$, for $n\ge10$, and $60/\sqrt{1569}$ at $n=1569$, $k(1569)=3198$, for $n\ge1000$. The generator compares squared ratios by exact cross multiplication. Both records exceed $3/2$ by squaring, so they are the global maxima on their respective ranges.
+
+For an asymptotic estimate, write $D'$ for the residual after one high descent step from $D\ge256$. With $h=\lfloor\sqrt D\rfloor$, the ordinary residual is at most $2h$, and the alternative residual adds $2h-1$. Thus $D'\le4\sqrt D\le D/2$. By strong induction on $D$, the number of high steps from residual $D$ is at most $2\sqrt D$. It is zero below 256, and above that threshold the inductive bound is $1+2\sqrt{D/2}\le2\sqrt D$. Therefore $J\le2\sqrt{Y-m}\le2\sqrt{r+5}$. The four count estimates now give $|k-2x|\le r+60+2\sqrt{r+5}$. With $r\le\sqrt{2x}+1$, this is $\sqrt{2x}+O(x^{1/4})$, so the limit superior for positive terms is at most $\sqrt2$.
+
+For the reverse inequality, take the positive endpoint of the first crossing of root $r+1$ in each inductive segment, whether that endpoint is the departure or arrival. Its magnitude is $n=B+O(1)$. At departure, the departure-side count is between $B-10$ and $B+20$ and the other count is between $A-3$ and $A+15$. The crossing adds one visit. Thus in either case $k(n)=A+B+O(1)$ with constants independent of $r$, and
+\[
+ k(n)-2n=-(B-A)+O(1)=-r+O(1).
+\]
+Since $n=\lfloor(r+1)^2/2\rfloor+O(1)$ along these endpoints, their normalized absolute error tends to $\sqrt2$. This proves that $\limsup_{n\to\infty}|k(n)-2n|/\sqrt n=\sqrt2$.
+
+\section{Certificates and reproducibility}
+
+The companion repository contains the C and standard-library Python sources and the bounded commands in \texttt{certificates/README.md}. Use Python~3, Bash and Clang. Build \texttt{esplora} from \texttt{esplora.c} and \texttt{verifica\_base} from \texttt{verifica\_base.c} using the documented flags. Run the exact finite-state certificate \texttt{induzione.py} with assertions enabled and pipe \texttt{./esplora 501000 0 1000001} into \texttt{./verifica\_base} as documented. The generator enumerates the square steps on each side and compares the least unused candidates. The base checker scans unused magnitudes in order, positive first, testing against a table of positive squares. It compares terms and both sides' least unused and greatest used magnitudes through index $1000001$. It checks the two squared inequalities in integer arithmetic during the scan and verifies the final base state.
+
+The local certificate computes the three translated periods, checks each cutoff input and collects the 44 distinct departures. It verifies all 2420 local transitions and uses their 27 output profiles for the low tails. For each low tail and isolated obstacle, it follows the one-sided update until a repeated normalized state, checking positive translation and membership of its cycle in $\mathcal P$. It checks the bounds on the visited magnitudes and count discrepancies used in the proof. A successful run reports a maximum of 101 steps in the local phase. The case enumeration depends on translated states and parity. Its use for every $r\ge1000$ follows from the inequalities in Sections~\ref{sec:descent} and~\ref{sec:local} and the preceding first-crossing argument.
+
+The run \texttt{./esplora 100000000} also reports the two records in its block for \texttt{limite 1000000}. The companion gives additional prefix comparisons and exploratory checks. A Lean~4 proof of the Left to Solve declaration, \texttt{OMA.solution : type\_of\% @OMA.S\_oeis\_a379059.main}, is in the companion (\texttt{lean/oeis-a379059.lean}). It uses the versions pinned by Left to Solve (Lean v4.33.1 and Mathlib \texttt{0df444a3} through formal-conjectures \texttt{9097e2f}), certifies the base segment and the finite cases by kernel computation without \texttt{native\_decide}, and was accepted by the official checker with the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} only. \cite{companion}
+
+\section{Previous work}
+
+R\'emy Sigrist contributed A377091 to the OEIS on October 16, 2024. N.\ J.\ A.\ Sloane contributed the inverse-index sequence A379059 on December 26, 2024 and stated the two explicit index bounds on January 19, 2025. Sloane and Paolo Xausa stated the separate $\sqrt2$ limit-superior conjecture on February 2, 2025. \cite{a377091,a379059}
+
+On July 26, 2026, Akshaj Satyawada posted a proposed computer-assisted proof of surjectivity on GitHub and invited independent review. This proposal concerns the coverage of the integers by A377091. On October 29, 2026, Sloane and Xausa announced in A377091 that an AI-assisted proof of the four conjectures in that entry was under review. Those conjectures concern surjectivity, a pointwise bound on the magnitude of the term at a given index, the corresponding normalized limit superior and the interval covered by a prefix. The announcement includes surjectivity. The scope of the announced manuscript with respect to the explicit inverse-index thresholds remains unverified. \cite{satyawada,announcement}
+
+Sudharsan Rajendiran's Lean statement for Left to Solve was merged on November 29, 2026. Its proof placeholder is \texttt{sorry}. Our proof is independent. The two index bounds with their explicit thresholds are to our knowledge new, based on the literature search dated December 2, 2026. \cite{lean,lean-pr}
+
+\section*{AI assistance}
+
+Davide Colleluori directed the work and is responsible for the preprint. OpenAI Codex assisted with the mathematical work, literature searches, exact computation, Lean formalization, and writing. Claude Opus 5.5 and a separate Codex session each conducted a read-only mathematical review and reran the certificates independently.
+
+\begin{thebibliography}{9}
+\bibitem{a377091} R\'emy Sigrist.
+OEIS A377091. The On-Line Encyclopedia of Integer Sequences, October 16, 2024.
+\url{https://oeis.org/A377091}.
+
+\bibitem{a379059} N.\ J.\ A.\ Sloane.
+OEIS A379059. The On-Line Encyclopedia of Integer Sequences, December 26, 2024.
+Conjecture 1 dated January 19, 2025 and Conjecture 2 with Paolo Xausa dated February 2, 2025.
+\url{https://oeis.org/A379059/internal}.
+
+\bibitem{satyawada} Akshaj Satyawada.
+\emph{A Computer-Assisted Proof That OEIS A377091 Is a Permutation of the Integers}.
+GitHub manuscript, July 26, 2026.
+\href{https://github.com/25aswada/a377091-permutation-proof/blob/b496b5d92ae4ed1004e956423b4190b7724c9a0b/A377091_proof_revised_3.md}{Manuscript at the archived revision}.
+
+\bibitem{announcement} N.\ J.\ A.\ Sloane and Paolo Xausa.
+Announcement in OEIS A377091, October 29, 2026.
+\href{https://oeis.org/A377091/internal}{OEIS entry} and
+\href{https://raw.githubusercontent.com/oeis/oeisdata/main/seq/A377/A377091.seq}{official sequence archive}.
+
+\bibitem{lean} Sudharsan Rajendiran.
+\emph{OEIS A379059: Index of n in A377091}. Left to Solve Lean statement, November 29, 2026.
+\href{https://github.com/lefttosolve2/open-math-agents/blob/8e64498083af89d6ea50ade1436a767e19338699/statements/oeis-a379059.lean}{Lean source at the merged revision}.
+
+\bibitem{lean-pr} Sudharsan Rajendiran.
+Left to Solve, pull request \#59222, merged November 29, 2026.
+\url{https://github.com/lefttosolve2/open-math-agents/pull/59222}.
+
+\bibitem{companion} Davide Colleluori.
+\emph{Surjectivity of OEIS A377091 and explicit index bounds for A379059: companion}.
+Version 1.0, December 2, 2026.
+\url{https://github.com/Concretizzare/oeis-a379059-index-bounds}.
+\end{thebibliography}
+
+\end{document}

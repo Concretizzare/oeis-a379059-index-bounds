@@ -1,0 +1,22 @@
+Surjectivity of OEIS A377091 and explicit index bounds for A379059
+
+Code copyright 2026 Davide Colleluori.
+The manuscript and its LaTeX source are licensed under CC BY 4.0.
+The Lean, Python and C sources are licensed under Apache 2.0.
+
+The Lean proof imports the Left to Solve statement module
+OMAStatements.S_oeis_a379059 (Apache 2.0, open-math-agents) and Mathlib,
+which retains its own notices.
+https://github.com/lefttosolve2/open-math-agents
+https://github.com/leanprover-community/mathlib4
+
+The manuscript credits Rémy Sigrist for OEIS A377091, N. J. A. Sloane
+for A379059 and its explicit index-bound conjecture, and Sloane and
+Paolo Xausa for the A377091 announcement and the A379059 limsup conjecture.
+https://oeis.org/A377091
+https://oeis.org/A379059
+
+The manuscript cites Akshaj Satyawada's July 2026 computer-assisted
+surjectivity proof proposal and Sudharsan Rajendiran's Lean statement.
+https://github.com/25aswada/a377091-permutation-proof/blob/b496b5d92ae4ed1004e956423b4190b7724c9a0b/A377091_proof_revised_3.md
+https://github.com/lefttosolve2/open-math-agents/pull/59222

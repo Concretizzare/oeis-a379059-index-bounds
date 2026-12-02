@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "Please cite the preprint and the version of the companion you used."
+title: "Surjectivity of OEIS A377091 and explicit index bounds for A379059: companion"
+type: software
+license: Apache-2.0
+version: '1.0'
+date-released: 2026-12-02
+repository-code: "https://github.com/Concretizzare/oeis-a379059-index-bounds"
+authors:
+  - family-names: Colleluori
+    given-names: Davide
+    affiliation: Independent researcher
+    orcid: "https://orcid.org/0009-0009-5145-5279"
+keywords:
+  - OEIS A377091
+  - OEIS A379059
+  - greedy sequences
+  - surjectivity
+  - computer-assisted proof
+preferred-citation:
+  type: unpublished
+  title: "Surjectivity of OEIS A377091 and explicit index bounds for A379059"
+  authors:
+    - family-names: Colleluori
+      given-names: Davide
+      affiliation: Independent researcher
+      orcid: "https://orcid.org/0009-0009-5145-5279"
+  year: 2026
+  doi: "10.5281/zenodo.24735220"
+  url: "https://doi.org/10.5281/zenodo.24735220"
