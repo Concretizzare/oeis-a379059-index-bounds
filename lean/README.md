@@ -31,3 +31,15 @@ Both verdicts: `kernel accepted; axioms within propext, Classical.choice, Quot.s
 
 SHA-256 of `oeis-a382715.lean`: `bc0a631a670df40a81089804545c2f36382837f3a0c4793c9f1edbbd0e4805ff`.
 SHA-256 of `oeis-a379786.lean`: `7d652c1dcd355aac9f2808659feb62a94c94829c8e41bf9cb060756367439076`.
+
+## More derived statements (December 5, 2026)
+
+| File | Statement | Content | Local verdict |
+|---|---|---|---|
+| [`oeis-a379067.lean`](oeis-a379067.lean) | `OMA.S_oeis_a379067.main` | For the smallest missing positive number f(n) after A377091(n) (A379067), lim sup \|f(n) − n/2\|/√n = 1/2. The eventual upper bound comes from the sharp index bound, the frequent lower bound from the first crossing of each new square | [accepted](verdict-local-oeis-a379067.json), file 424 s |
+| [`oeis-a383442.R1.H2.lean`](oeis-a383442.R1.H2.lean) | `OMA.R_oeis_a383442_R1.H2` | Step of the merged reduction `oeis-a383442.R1`: surjectivity of the square transform, which is the walk of A377091; a short bridge identifies the two definitions | [accepted](verdict-local-oeis-a383442.R1.H2.json), file 847 s |
+
+Both verdicts: `kernel accepted; axioms within propext, Classical.choice, Quot.sound`. The step file needs the reduction `reductions/oeis-a383442.R1.lean` of the Left to Solve repository; copy it to `proofs/oeis-a383442.R1.H2.lean` to verify.
+
+SHA-256 of `oeis-a379067.lean`: `188ca4edae5a36fd58e73b039624c5a9091aa2064437b946b7caffad6dad34a0`.
+SHA-256 of `oeis-a383442.R1.H2.lean`: `8c0c9458fe8ea6060ecb0015dc0598bc4a49a8a7b941e122df50458ec574d85d`.

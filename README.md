@@ -8,7 +8,7 @@ Preprint and reproducibility companion for the Left to Solve problem on the gree
 
 We prove that every integer occurs in A377091. If `k(n)` is the zero-based index of the positive integer `n`, then `|k(n) − 2n| < 2√n` for `n ≥ 10` and `|k(n) − 2n| < 1.59√n` for `n ≥ 1000`. The proof combines induction across successive half-squares with exact finite certificates. The normalized error has global maxima `8/√19` and `60/√1569` on the respective ranges, and limit superior `√2`.
 
-Surjectivity alone was proposed earlier in a computer-assisted manuscript by Akshaj Satyawada (July 2026), and a proof by N. J. A. Sloane and Paolo Xausa was announced in OEIS A377091 (October 2026). The nonnegative and nonpositive halves of surjectivity were also proved in Lean on Left to Solve by xor2k (statements oeis-a379873 and oeis-a379874, merged December 2, 2026, 01:11 UTC). Our proof is independent; the explicit index bounds are, to our knowledge, new. See the preprint, section on prior work.
+Surjectivity alone was proposed earlier in a computer-assisted manuscript by Akshaj Satyawada (July 2026), and a proof by N. J. A. Sloane and Paolo Xausa was announced in OEIS A377091 (October 2026). The nonnegative and nonpositive halves of surjectivity were also proved in Lean on Left to Solve by xor2k (statements oeis-a379873 and oeis-a379874, merged December 2, 2026, 01:11 UTC). The Sloane–Xausa announcement also covers Conjecture 4 of A377091, which follows from the A379067 statement proved in [lean/oeis-a379067.lean](lean/oeis-a379067.lean). Our proof is independent; the explicit index bounds are, to our knowledge, new. See the preprint, section on prior work.
 
 ## Reproduce the checks
 
@@ -31,7 +31,7 @@ On the preprint preparation machine, the finite-state certificate took about 8.7
 
 ## Lean
 
-[`lean/oeis-a379059.lean`](lean/oeis-a379059.lean) proves the Left to Solve statement `OMA.S_oeis_a379059.main` in Lean 4, with the versions pinned by Left to Solve (Lean v4.33.1, Mathlib `0df444a3`, formal-conjectures `9097e2f`). The official checker `tools/check.sh`, run locally, accepted it with axioms `propext`, `Classical.choice` and `Quot.sound` only. Verification steps are in [lean/README.md](lean/README.md). The same proof also gives the Left to Solve statements `oeis-a382715` (surjectivity) and `oeis-a379786` (the two bounds), in [lean/oeis-a382715.lean](lean/oeis-a382715.lean) and [lean/oeis-a379786.lean](lean/oeis-a379786.lean).
+[`lean/oeis-a379059.lean`](lean/oeis-a379059.lean) proves the Left to Solve statement `OMA.S_oeis_a379059.main` in Lean 4, with the versions pinned by Left to Solve (Lean v4.33.1, Mathlib `0df444a3`, formal-conjectures `9097e2f`). The official checker `tools/check.sh`, run locally, accepted it with axioms `propext`, `Classical.choice` and `Quot.sound` only. Verification steps are in [lean/README.md](lean/README.md). The same proof also gives the Left to Solve statements `oeis-a382715` (surjectivity) and `oeis-a379786` (the two bounds), in [lean/oeis-a382715.lean](lean/oeis-a382715.lean) and [lean/oeis-a379786.lean](lean/oeis-a379786.lean). It also gives `oeis-a379067` (the smallest missing positive number, A379067) and the step `oeis-a383442.R1.H2` (the square transform of A383442), in [lean/oeis-a379067.lean](lean/oeis-a379067.lean) and [lean/oeis-a383442.R1.H2.lean](lean/oeis-a383442.R1.H2.lean); see [lean/README.md](lean/README.md).
 
 ## AI assistance
 

@@ -1,0 +1,17 @@
+{
+  "file": "proofs/oeis-a379067.lean",
+  "type": "proof",
+  "problem": "oeis-a379067",
+  "ok": true,
+  "kind": "open",
+  "polarity": "proof",
+  "theorem": "OMA.solution",
+  "imports": "OMAStatements.S_oeis_a379067",
+  "errors": [],
+  "target": "type_of% @OMA.S_oeis_a379067.main",
+  "decl": "OMA.S_oeis_a379067.main",
+  "prerequisite": "statements/oeis-a379067.lean",
+  "verdict": "accepted",
+  "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+  "log": "(omitted: audit line and Lean linter warnings only)"
+}
