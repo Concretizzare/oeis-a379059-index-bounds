@@ -17,3 +17,17 @@ A local run of the official checker on December 2, 2026 returned `accepted`, wit
 The proof follows the preprint: an executable model of the sequence linked to the official definition, the base segment up to index 1,000,001 certified by kernel computation in compressed periodic windows, the half-square induction step with the finite certificates of Sections 3–4 checked by `decide +kernel`, and the final estimates.
 
 SHA-256 of `oeis-a379059.lean`: `2fb9edac9a1c59c364a4da733ad209de894eca59ddd8bb9f19dcf93f75860fd4`.
+
+## Derived Left to Solve statements (December 5, 2026)
+
+Two further catalogue statements follow from the same proof. Each file is a separate Left to Solve proof, adapted from `oeis-a379059.lean`, with the same pinned versions.
+
+| File | Statement | Content | Local verdict |
+|---|---|---|---|
+| [`oeis-a382715.lean`](oeis-a382715.lean) | `OMA.S_oeis_a382715.main` | Every integer appears in A377091 (same definitions as A379059) | [accepted](verdict-local-oeis-a382715.json), 455 s |
+| [`oeis-a379786.lean`](oeis-a379786.lean) | `OMA.S_oeis_a379786.main` | The two explicit bounds for A379786; the lemma `walk_eq_sequence` identifies every `IsSquareDifferenceWalk` with the recursive sequence | [accepted](verdict-local-oeis-a379786.json), 568 s |
+
+Both verdicts: `kernel accepted; axioms within propext, Classical.choice, Quot.sound`. Verify each file as above, copying it to `proofs/<id>.lean`.
+
+SHA-256 of `oeis-a382715.lean`: `bc0a631a670df40a81089804545c2f36382837f3a0c4793c9f1edbbd0e4805ff`.
+SHA-256 of `oeis-a379786.lean`: `7d652c1dcd355aac9f2808659feb62a94c94829c8e41bf9cb060756367439076`.
