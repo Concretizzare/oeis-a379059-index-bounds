@@ -33,9 +33,9 @@ On the preprint preparation machine, the finite-state certificate took about 8.7
 
 [`lean/oeis-a379059.lean`](lean/oeis-a379059.lean) proves the Left to Solve statement `OMA.S_oeis_a379059.main` in Lean 4, with the versions pinned by Left to Solve (Lean v4.33.1, Mathlib `0df444a3`, formal-conjectures `9097e2f`). The official checker `tools/check.sh`, run locally, accepted it with axioms `propext`, `Classical.choice` and `Quot.sound` only. Verification steps are in [lean/README.md](lean/README.md). The same proof also gives the Left to Solve statements `oeis-a382715` (surjectivity) and `oeis-a379786` (the two bounds), in [lean/oeis-a382715.lean](lean/oeis-a382715.lean) and [lean/oeis-a379786.lean](lean/oeis-a379786.lean). It also gives `oeis-a379067` (the smallest missing positive number, A379067) and the step `oeis-a383442.R1.H2` (the square transform of A383442), in [lean/oeis-a379067.lean](lean/oeis-a379067.lean) and [lean/oeis-a383442.R1.H2.lean](lean/oeis-a383442.R1.H2.lean); see [lean/README.md](lean/README.md).
 
-## AI assistance
+## Contributions and use of AI
 
-Davide Colleluori directed the work and is responsible for the preprint. OpenAI Codex assisted with the mathematical work, literature searches, exact computation, Lean formalization, and writing. Claude Opus 5.5 and a separate Codex session each conducted a read-only mathematical review and reran the certificates independently.
+Davide Colleluori directed the project and submitted the result. OpenAI Codex agents developed the proof, the exact certificates and the Lean formalization, and drafted the manuscript. Claude Opus 5.5 (Anthropic) and a separate Codex session reviewed the mathematical argument and reran the certificates.
 
 ## Licensing and citation
 
